@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmdirSync, unlinkSync, writeFileS
 import { createAgentGuard } from '../agent/guard.mjs'
 
 test('host scope and whole-request decisions', t => {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'agent-guard-'))
+  const root = mkdtempSync(join(realpathSync.native(tmpdir()), 'agent-guard-'))
   const approved = join(root, "build 'output' 树")
   const sibling = approved + '-other'
   const item = join(approved, 'item.txt')
