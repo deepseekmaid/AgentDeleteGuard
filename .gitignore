@@ -1,0 +1,14 @@
+/adapters/dsh/settings.json
+/dsh-guard-desktop-*/
+/adapters/wings/settings.json
+/wings-guard-desktop-*/
+/dist/
+*.zip
+*.log
+*.bak
+*.pfx
+*.pem
+*.key
+.env*
+.vscode/
+.idea/

@@ -1,0 +1,22 @@
+name: Windows regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run synthetic filesystem tests
+        shell: ${{ matrix.shell }}
+        run: ./tests/Run.ps1
+      - name: Test agent policy
+        if: matrix.shell == 'pwsh'
+        run: node --test tests/Agent.test.mjs
