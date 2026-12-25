@@ -1,6 +1,6 @@
 # Agent host integration
 
-[Official DeepSeek Harness](../adapters/dsh/README.md) is the reference integration. For another Windows agent, wire both checks into the host, including nested tools. The Node module uses built-ins only.
+[Official DeepSeek Harness](../adapters/dsh/README.en.md) is the reference integration. For another Windows agent, wire both checks into the host, including nested tools. The Node module uses built-ins only.
 
 ## Host contract
 

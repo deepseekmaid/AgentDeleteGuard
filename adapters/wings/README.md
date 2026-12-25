@@ -1,3 +1,5 @@
-# Legacy Wings compatibility
+# Wings 兼容入口
 
-The primary target is [DeepSeek Harness](../dsh/README.md). The legacy entry loads the shared adapter with `adapters/wings/settings.json`. Follow the desktop instructions with `wings` in place of the adapter subdirectory. A root-only configuration now selects `Tree`. Set `mode` to `Agent` if you require the previous strict policy. The legacy test uses the older registry API and is separate from the official desktop test.
+**语言 / Language:** [<kbd>简体中文</kbd>](README.md) · [<kbd>English</kbd>](README.en.md)
+
+主适配目标为 [DeepSeek Harness 官方桌面版](../dsh/README.md)。兼容入口读取 `adapters/wings/settings.json`。沿用旧入口时按官方接入文档操作，将适配器目录名 `dsh` 替换为 `wings`。仅提供 `root` 时使用 `Tree`。若需要原严格策略，请明确填写 `mode = 'Agent'`。旧版使用独立的注册接口和测试脚本。
