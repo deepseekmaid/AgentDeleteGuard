@@ -1,33 +1,38 @@
 # AgentDeleteGuard
 
-[简体中文](README.zh-CN.md) · [DeepSeek Harness installation](adapters/dsh/README.md) · [Other hosts](docs/agents.md) · [Design and test evidence](docs/design.md)
+**语言 / Language:** [<kbd>简体中文</kbd>](README.md) · [<kbd>English</kbd>](README.en.md)
 
-**0.3.0-alpha1** protects a Windows directory against accidental whole-tree deletion. The primary adapter targets [DeepSeek Harness for Windows](https://www.deepseek.com/en/harness/). The Node policy uses built-ins and the PowerShell module works with Windows PowerShell 5.1 and PowerShell 7 in FullLanguage.
+[DeepSeek Harness 安装与迁移](adapters/dsh/README.md) · [通用接口](docs/agents.md) · [设计与验收](docs/design.md)
 
-Independent community project. For the tested distribution, open **Releases**, select the `v0.3.0-alpha1` pre-release and download `AgentDeleteGuard-0.3.0-alpha1.zip` with `SHA256SUMS.txt`. Extract the entire folder. See the [Windows results](docs/verification.md) and [changelog](CHANGELOG.md).
+**0.3.0-alpha1** 优先适配 [DeepSeek Harness 官方 Windows 桌面版](https://www.deepseek.com/harness/)。默认防护聚焦误删整个用户目录及其祖先，允许日常批量清理。组件支持 Windows PowerShell 5.1 和 PowerShell 7 的 FullLanguage 环境。
 
-## Default behavior
+本项目由社区独立维护。请在仓库的 **Releases** 中选择 `v0.3.0-alpha1` 预发布，下载 `AgentDeleteGuard-0.3.0-alpha1.zip` 和 `SHA256SUMS.txt`，校验后完整解压。[虚拟机验收结果](docs/verification.md) · [更新记录](CHANGELOG.md)
 
-Use `Tree` for ordinary coding. It checks the target and scope of an operation without imposing a file count limit. Native permissions, approvals and sandbox rules still apply.
+## 默认规则
 
-| Request | Tree policy |
+`Tree` 按实际目标判断，文件数量没有固定上限。放行表示继续执行宿主已有的审批、沙箱和权限检查。
+
+| 请求 | 默认处理 |
 | --- | --- |
-| Remove selected files by array, pipeline or wildcard | Allow partial cleanup |
-| Remove a project build directory recursively | Allow after path validation |
-| Apply a multi-file patch using relative paths, rename files or create an empty file | Allow ordinary changes |
-| Delete the protected root or an ancestor | Refuse |
-| Select every immediate child of the root in one checked batch, even the last child | Refuse the batch before native deletion |
-| Bash, Git and other external commands | No blanket text rejection. These paths can operate outside the guard. |
+| 数组、管道批量删除选中文件，通配符清理项目日志 | 允许局部清理 |
+| 递归删除构建目录 | 路径检查通过后允许 |
+| `apply_patch` 使用相对路径批量删文件、移动文件 | 允许常规操作 |
+| 创建空文件、普通编辑、非空覆盖 | 交给宿主处理 |
+| 删除保护根或其祖先 | 拒绝 |
+| 同一批覆盖保护根全部直接子项，包括最后一个子项 | 整批拒绝 |
+| Bash、Git 等外部命令 | 取消按命令名称一律拒绝的规则，这些操作可能绕过保护 |
 
-The default cannot stop separate commands from progressively removing data. Edits, overwrites, external programs, remote tools and concurrent path changes can cause data loss. See [limits](SECURITY.md).
+**边界**　独立调用仍可逐步删除大量数据。检查后发生路径变化、外部程序、直接文件 API、普通编辑和覆盖写入都可能造成数据损失。包含链接或权限不足的路径可能被保守拒绝。[安全说明](SECURITY.md)
 
-## Install in DeepSeek Harness
+## 接入 DeepSeek Harness
 
-Follow the [desktop configuration and rollback guide](adapters/dsh/README.md). Use a trusted project directory. The adapter checks standard and nested PTC operations, parses `apply_patch` through the host and registers the PowerShell guard inside one-shot `-NoProfile` children.
+按[中文安装与回退指南](adapters/dsh/README.md)设置可信保护根。标准模式和 PTC 内层调用共用派发检查。适配器使用宿主解析器预检补丁，在一次性 `-NoProfile` 子进程中校验 PowerShell 实际绑定的路径。
 
-**Upgrading from 0.2**. A root-only configuration now selects Tree. Set `mode` to `Agent` to retain the previous restrictive behavior. Providing `deleteWithin` without a mode also selects Agent. The legacy [Wings entry](adapters/wings/README.md) is optional.
+从 0.2 升级时，只有 `root` 的配置现在默认选用 `Tree`。要保留旧版严格限制，明确指定 `mode = 'Agent'`。省略模式但提供非空 `deleteWithin` 也会选择严格模式。旧版 [Wings 兼容入口](adapters/wings/README.md) 可单独使用。
 
-## Standalone tests
+## 独立测试与使用
+
+在项目根目录使用允许加载已审查本地脚本的环境，选择已安装的引擎运行。测试仅使用合成数据。
 
 ```powershell
 node --test tests/Agent.test.mjs
@@ -35,9 +40,7 @@ powershell.exe -NoProfile -NonInteractive -File .\tests\Run.ps1
 pwsh.exe -NoProfile -NonInteractive -File .\tests\Run.ps1
 ```
 
-Use fresh sessions where local reviewed scripts are permitted. The suite creates synthetic files and checks their contents. The separate desktop test requires the application runtime.
-
-## Standalone PowerShell
+在当前 PowerShell 窗口启用时，默认保护系统返回的用户目录。可用 `-Root` 指定其他已存在的本地绝对路径。
 
 ```powershell
 Import-Module .\PSDeleteGuard\PSDeleteGuard.psd1 -ErrorAction Stop
@@ -45,11 +48,13 @@ Enable-DeleteGuard -Mode Tree -ErrorAction Stop
 Get-DeleteGuard
 ```
 
-`Root` defaults to the Windows user profile. Inspect `Enabled`, `Root` and `Mode`. `DirectChildren` is an opt-in PowerShell policy protecting each immediate child individually. Disable the existing handler before switching modes.
+核对 `Enabled`、`Root` 和 `Mode`。独立模块还可选 `DirectChildren`，它会拒绝每个直接子项的单独删除。切换策略前先运行 `Disable-DeleteGuard`。
 
-## Optional interactive setup and removal
+## 可选的交互式终端接入与卸载
 
-Keep the `PSDeleteGuard` module directory in a trusted, stable location. To enable on startup, add the following to `$PROFILE.CurrentUserAllHosts` **in each desired engine** after placing the module under the profile directory's `Modules` folder. Review any existing lookup handlers first.
+DeepSeek Harness 通过自己的执行器加载保护。以下配置仅用于手动启动的终端。
+
+在需要启用的每个引擎中查看 `$PROFILE.CurrentUserAllHosts`。把仓库内含清单的 `PSDeleteGuard` 子目录放到该配置文件同级的 `Modules` 文件夹中。确认目录可信且没有同名模块，再将下列内容加到相应配置文件末尾。
 
 ```powershell
 $modulePath = Join-Path (Split-Path $PROFILE.CurrentUserAllHosts) 'Modules\PSDeleteGuard\PSDeleteGuard.psd1'
@@ -57,12 +62,10 @@ Import-Module $modulePath -ErrorAction Stop
 Enable-DeleteGuard -Mode Tree -ErrorAction Stop
 ```
 
-Reopen the shell and check `Get-DeleteGuard`. To uninstall, remove those profile lines, run `Disable-DeleteGuard` and `Remove-Module PSDeleteGuard`, then remove the module directory you installed. Existing processes have their own registrations.
+重开窗口后运行 `Get-DeleteGuard`。卸载时移除上述启动代码，在已启用的窗口执行 `Disable-DeleteGuard` 和 `Remove-Module PSDeleteGuard`，再移除自己安装的模块文件夹。若已有其他组件接管回调，请重开会话并核对加载顺序。
 
-For automation with `-NoProfile`, run the import, enable and status check **inside the process executing the work**. Stop the job if any step fails. See [automation and architecture](docs/design.md).
+`-NoProfile` 自动化任务需要在实际执行任务的子进程内加载模块并检查状态，注册失败时终止任务。[自动化示例与原理](docs/design.md)
 
-## Scope
+## 适用边界
 
-This is an opt-in guard against mistakes. The caller can disable it. Cached command objects, file APIs, external programs and unregistered runspaces can skip it. Validation and native I/O are separate. Never test with real personal data. Read [SECURITY.md](SECURITY.md) before relying on the module.
-
-[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+保护依赖命令查找回调。预先缓存的命令对象、外部程序、直接文件 API、其他运行空间都可能绕开检查。检查与删除之间仍有竞态。目录包含重解析点或权限不足时可能误拦。请用模拟数据验证。[安全边界](SECURITY.md) · [贡献指南](CONTRIBUTING.md) · [MIT 许可](LICENSE)

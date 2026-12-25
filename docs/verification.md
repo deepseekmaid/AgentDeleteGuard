@@ -14,7 +14,7 @@ Each engine ran the packaged tool services under `workspace-write` in an indepen
 - Real arrays, pipelines, wildcard selections, relative multi-file patches, empty writes, file moves and recursive build cleanup completed. The suite checked resulting files and retained marker content.
 - An earlier run hit a Windows permission error during fixture cleanup. After adding retry and verifying absence, both integration processes exited successfully in a new guest.
 
-The suite exercises bundled services and local child processes. It excludes GUI interaction, live model traffic, persistent PTYs and other execution hosts. GitHub Actions runs the standalone core and policy suites. The desktop test requires a local installation and is documented in the [integration guide](../adapters/dsh/README.md).
+The suite exercises bundled services and local child processes. It excludes GUI interaction, live model traffic, persistent PTYs and other execution hosts. GitHub Actions runs the standalone core and policy suites. The desktop test requires a local installation and is documented in the [integration guide](../adapters/dsh/README.en.md).
 
 ## Fingerprints
 

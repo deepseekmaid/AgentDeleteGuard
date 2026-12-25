@@ -10,4 +10,4 @@ The first public preview targets the official DeepSeek Harness Windows desktop r
 - When migrating from 0.2, specify `mode: "Agent"` to keep the restrictive policy. A nonempty `deleteWithin` with no explicit mode also selects that policy.
 - The Windows integration test retries cleanup after worker disposal and checks that the fixture was removed.
 
-See [verified configurations](docs/verification.md), [installation](adapters/dsh/README.md) and [security limits](SECURITY.md).
+See [verified configurations](docs/verification.md), [installation](adapters/dsh/README.en.md) and [security limits](SECURITY.md).
